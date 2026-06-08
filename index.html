@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CHS Schedule AI – โรงเรียนเฉลิมขวัญสตรี</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0a1628;
+      --navy-mid: #122040;
+      --navy-light: #1a3a6e;
+      --navy-border: #1e4080;
+      --accent: #2563eb;
+      --accent-light: #3b82f6;
+      --white: #ffffff;
+      --off-white: #f8fafc;
+      --gray-100: #f1f5f9;
+      --gray-200: #e2e8f0;
+      --gray-400: #94a3b8;
+      --gray-600: #475569;
+      --navy-glass: rgba(10,22,40,0.85);
+      --gold: #f5c542;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Sarabun', 'Inter', sans-serif;
+      background: linear-gradient(135deg, #0a1628 0%, #122040 50%, #0f2a5e 100%);
+      min-height: 100vh;
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 20px 20px;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: relative;
+    }
+    .lang-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      gap: 8px;
+    }
+    .lang-btn button {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.7);
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .lang-btn button.active,
+    .lang-btn button:hover {
+      background: var(--accent);
+      border-color: var(--accent-light);
+      color: white;
+    }
+    .logo-wrap {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: white;
+      padding: 2px;
+      box-shadow: 0 0 40px rgba(37,99,235,0.4), 0 8px 32px rgba(0,0,0,0.4);
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+    .logo-wrap img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.5px;
+      color: white;
+    }
+    header p.subtitle {
+      font-size: 13px;
+      color: rgba(255,255,255,0.55);
+      margin-top: 4px;
+      text-align: center;
+    }
+    .time-display {
+      margin-top: 10px;
+      background: rgba(37,99,235,0.15);
+      border: 1px solid rgba(37,99,235,0.3);
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: #93c5fd;
+    }
+    main {
+      width: 100%;
+      max-width: 760px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 0 16px;
+    }
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 300px;
+      max-height: 55vh;
+    }
+    #chat-box::-webkit-scrollbar { width: 4px; }
+    #chat-box::-webkit-scrollbar-track { background: transparent; }
+    #chat-box::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+    .msg { display: flex; gap: 10px; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .msg.user { flex-direction: row-reverse; }
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+    .avatar.ai-avatar {
+      background: linear-gradient(135deg, #1e40af, #2563eb);
+      box-shadow: 0 0 12px rgba(37,99,235,0.4);
+    }
+    .avatar.user-avatar { background: linear-gradient(135deg, #374151, #1f2937); }
+    .bubble {
+      max-width: 78%;
+      padding: 12px 16px;
+      border-radius: 16px;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+    .msg.ai .bubble {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-top-left-radius: 4px;
+    }
+    .msg.user .bubble {
+      background: linear-gradient(135deg, #1e40af, #1d4ed8);
+      border-top-right-radius: 4px;
+    }
+    .result-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 10px;
+    }
+    .result-card .subject { font-size: 20px; font-weight: 700; color: #93c5fd; margin-bottom: 4px; }
+    .result-card .detail { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+    .result-card .detail span { color: rgba(255,255,255,0.85); }
+    .period-badge {
+      display: inline-block;
+      background: rgba(37,99,235,0.25);
+      border: 1px solid rgba(37,99,235,0.4);
+      color: #93c5fd;
+      font-size: 12px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    .suggestions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .suggest-btn {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.8);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .suggest-btn:hover {
+      background: rgba(37,99,235,0.25);
+      border-color: rgba(37,99,235,0.5);
+      color: white;
+    }
+    .typing-dots { display: flex; gap: 5px; padding: 4px 0; }
+    .typing-dots span {
+      width: 8px; height: 8px;
+      background: rgba(255,255,255,0.4);
+      border-radius: 50%;
+      animation: dot 1.2s infinite;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes dot {
+      0%,60%,100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-6px); opacity: 1; }
+    }
+    .input-area { padding: 16px 0 28px; border-top: 1px solid rgba(255,255,255,0.07); }
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.07);
+      border: 1.5px solid rgba(255,255,255,0.14);
+      border-radius: 28px;
+      padding: 6px 8px 6px 20px;
+      gap: 8px;
+      transition: border-color 0.2s;
+    }
+    .input-wrap:focus-within {
+      border-color: rgba(37,99,235,0.6);
+      background: rgba(255,255,255,0.09);
+    }
+    #user-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      font-size: 15px;
+      font-family: inherit;
+      padding: 6px 0;
+      resize: none;
+    }
+    #user-input::placeholder { color: rgba(255,255,255,0.35); }
+    #send-btn {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1e40af, #2563eb);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+    }
+    #send-btn:hover { background: linear-gradient(135deg, #1d4ed8, #3b82f6); transform: scale(1.05); }
+    #send-btn:active { transform: scale(0.97); }
+    #send-btn svg { width: 18px; height: 18px; fill: white; }
+    .hint-text { text-align: center; font-size: 12px; color: rgba(255,255,255,0.25); margin-top: 10px; }
+    @media (max-width: 520px) {
+      header h1 { font-size: 16px; }
+      .logo-wrap { width: 70px; height: 70px; }
+      .bubble { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="lang-btn">
+    <button id="btn-th" class="active" onclick="setLang('th')">🇹🇭 ไทย</button>
+    <button id="btn-en" onclick="setLang('en')">🇬🇧 EN</button>
+  </div>
+  <div class="logo-wrap">
+    <img id="school-logo" src="data:image/png;base64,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" alt="CHS Logo" />
+  </div>
+  <h1 id="hdr-title">โรงเรียนเฉลิมขวัญสตรี จังหวัดพิษณุโลก</h1>
+  <p class="subtitle" id="hdr-sub">ระบบค้นหาตารางเรียน ชั้น ม.5 ภาคเรียนที่ 1/2569</p>
+  <div class="time-display" id="live-time">⏰ กำลังโหลดเวลา...</div>
+</header>
+
+<main>
+  <div id="chat-box"></div>
+  <div class="input-area">
+    <div class="input-wrap">
+      <input type="text" id="user-input"
+             placeholder="พิมพ์คำถาม เช่น 'ตอนนี้ ม.5/13 เรียนอะไร?'"
+             autocomplete="off" />
+      <button id="send-btn" onclick="handleSend()">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+    <p class="hint-text" id="hint-text">กด Enter หรือกดปุ่มส่งเพื่อค้นหา</p>
+  </div>
+</main>
+
+<script>
+// ══════════════════════════════════════════════════
+//  LANGUAGE
+// ══════════════════════════════════════════════════
+let lang = 'th';
+const T = {
+  th: {
+    hdrTitle: 'โรงเรียนเฉลิมขวัญสตรี จังหวัดพิษณุโลก',
+    hdrSub: 'ระบบค้นหาตารางเรียน ชั้น ม.5 ภาคเรียนที่ 1/2569',
+    placeholder: 'พิมพ์คำถาม เช่น "ตอนนี้ ม.5/13 เรียนอะไร?"',
+    hint: 'กด Enter หรือกดปุ่มส่งเพื่อค้นหา',
+    welcome: 'สวัสดี! 👋 ฉันคือ **CHS Schedule AI** ช่วยตรวจสอบตารางเรียนชั้น ม.5 ได้เลยครับ\n\nลองถามได้เช่น:',
+    suggests: ['ตอนนี้ ม.5/13 เรียนอะไร?', 'วันจันทร์คาบแรก ม.5/13 เรียนอะไร?', 'ม.5/5 วันศุกร์มีอะไรบ้าง?', 'วันพุธคาบ 3 ม.5/1 เรียนอะไร?'],
+    notFound: 'ขอโทษครับ ไม่พบข้อมูลที่ตรงกัน กรุณาระบุห้องเรียน เช่น "ม.5/1" หรือ "5.1"',
+    noClass: '🌙 ขณะนี้ยังไม่มีการเรียนการสอน (นอกเวลาเรียน)',
+    dayLabels: ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'],
+    now: 'ขณะนี้ในประเทศไทย',
+    period: 'คาบที่',
+    subject: 'วิชา',
+    teacher: 'ครูผู้สอน',
+    room: 'ห้องเรียน',
+    time: 'เวลา',
+    allDay: 'ตารางทั้งวัน',
+    noSchool: 'วันหยุด – ไม่มีการเรียนการสอน',
+  },
+  en: {
+    hdrTitle: 'Chalermkwan Satri School, Phitsanulok',
+    hdrSub: 'Schedule AI – Grade 11 (M.5) Semester 1/2025',
+    placeholder: 'Ask e.g. "What is M.5/13 studying now?"',
+    hint: 'Press Enter or click send to search',
+    welcome: 'Hello! 👋 I\'m **CHS Schedule AI**. I can look up class schedules for Grade 11 (M.5).\n\nTry asking:',
+    suggests: ['What is M.5/13 studying now?', 'Monday period 1 – M.5/13?', "M.5/5 Friday full schedule?", 'Wednesday period 3 M.5/1?'],
+    notFound: 'Sorry, I couldn\'t find that. Please specify a class like "M.5/1" or "5.1".',
+    noClass: '🌙 No class right now (outside school hours)',
+    dayLabels: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+    now: 'Current time in Thailand',
+    period: 'Period',
+    subject: 'Subject',
+    teacher: 'Teacher',
+    room: 'Room',
+    time: 'Time',
+    allDay: "Full Day Schedule",
+    noSchool: 'Holiday – No Classes',
+  }
+};
+function t(key) { return T[lang][key] || key; }
+
+// ══════════════════════════════════════════════════
+//  SCHEDULE DATA  (all 14 classes, M.5/1–M.5/14)
+// ══════════════════════════════════════════════════
+const PERIODS = [
+  { label: '1', start: '08:20', end: '09:20' },
+  { label: '2', start: '09:20', end: '10:20' },
+  { label: '3', start: '10:20', end: '11:20' },
+  { label: '4', start: '11:20', end: '12:10' },
+  { label: '5', start: '12:10', end: '13:00' },
+  { label: '6', start: '13:00', end: '14:00' },
+  { label: '7', start: '14:00', end: '15:00' },
+  { label: '8', start: '15:00', end: '16:00' },
+  { label: '9', start: '16:00', end: '17:00' },
+];
+
+function e(sTH, sEN, teacher, room) {
+  return { subjectTH: sTH, subjectEN: sEN, teacher, room: room || '' };
+}
+const LUNCH  = () => e('พักกลางวัน', 'Lunch Break', '', '');
+const NONE   = () => null;
+
+const s51 = {
+  1: { 1: e('ศิลปะ','Art','กฤษ','1121'), 2: e('การงานอาชีพ','Home Economics','จรัญ','1653'), 3: e('ชีวะวิทยา','Biology','ภัทรชมน','1653'), 4: e('คณิตศาสตร์','Math','นิภาพร','1653'), 5: LUNCH(), 6: e('ภาษาไทย','Thai','อรพรรณ','1653'), 7: e('ฟิสิกส์','Physics','วนิสา','1653'), 8: e('ฟิสิกส์','Physics','วนิสา','1653'), 9: NONE() },
+  2: { 1: e('ภาษาอังกฤษ','English','พัณณ์ชิตา','1653'), 2: e('กฎหมาย','Law','นัทธชัย','1653'), 3: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 4: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','1653'), 5: LUNCH(), 6: e('คณิตศาสตร์','Math','สราวีวรรณ','1653'), 7: e('ภาษาอังกฤษ','English','นรัสถ์','1653'), 8: e('ภาษาอังกฤษ','English','นรัสถ์','1653'), 9: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','กติกา','1653') },
+  3: { 1: e('ชีวะวิทยา','Biology','ภัทรชมน','313'), 2: e('ชีวะวิทยา','Biology','ภัทรชมน','313'), 3: e('คณิตศาสตร์','Math','นิภาพร','1653'), 4: e('คณิตศาสตร์','Math','นิภาพร','1653'), 5: LUNCH(), 6: e('ประวัติศาสตร์','History','นิตยา','1653'), 7: e('วิทยาศาสตร์','Science','ชลาธร','1653'), 8: e('ภาษาอังกฤษ','English','May Japson','1653'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','ชุมราชานุเคระห์/1653'), 2: e('คณิตศาสตร์','Math','สราวีวรรณ','1653'), 3: e('เคมี','Chemistry','ชลาธร','1653'), 4: e('เคมี','Chemistry','ชลาธร','1653'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','พัณณ์ชิตา','1653'), 7: e('ภาษาอังกฤษ','English','Unice M.','1653'), 8: e('ภาษาอังกฤษ','English','Unice M.','1653'), 9: NONE() },
+  5: { 1: e('ฟิสิกส์','Physics','วนิสา','1653'), 2: e('ฟิสิกส์','Physics','วนิสา','1653'), 3: e('ภาษาไทย','Thai','อรพรรณ','1653'), 4: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','กติกา','1653'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','May Japson','1653'), 7: e('กฎหมาย','Law','นัทธชัย','1653'), 8: e('คณิตศาสตร์','Math','นิภาพร','1653'), 9: NONE() },
+};
+const s52 = {
+  1: { 1: e('การงานอาชีพ','Home Economics','จรัญ','1654'), 2: e('ภาษาอังกฤษ','English','พัณณ์ชิตา','1654'), 3: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','T.Cai/T.Sawada/T.Solene','แล้วแต่ภาษาที่เลือก'), 4: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','T.Cai/T.Sawada/T.Solene','แล้วแต่ภาษาที่เลือก'), 5: LUNCH(), 6: e('คณิตศาสตร์','Math','สุพิน','1654'), 7: e('ภาษาไทย','Thai','อรพรรณ','1654'), 8: e('ภาษาอังกฤษ','English','May Japson','1654'), 9: NONE() },
+  2: { 1: e('เคมี','Chemistry','ศิริกัญญา','1654'), 2: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 3: e('ภาษาอังกฤษ','English','อภิชัย','1654'), 4: e('ภาษาอังกฤษ','English','อภิชัย','1654'), 5: LUNCH(), 6: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','เดือนเพ็ญ','1654'), 7: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์/ครูรัตนา','แล้วแต่ภาษาที่เลือก'), 8: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์/ครูรัตนา','แล้วแต่ภาษาที่เลือก'), 9: NONE() },
+  3: { 1: e('ภาษาไทยวรรณกรรม','Thai Literature','อรทัย','1654'), 2: e('คณิตศาสตร์','Math','สุพิน','1654'), 3: e('ภาษาอังกฤษ','English','Unice M.','1654'), 4: e('กฎหมาย','Law','นัทธชัย','1654'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','May Japson','1654'), 7: e('ประวัติศาสตร์','History','นิตยา','1654'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','1654'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/1654'), 2: e('ภาษาไทยวรรณกรรม','Thai Literature','อรทัย','1654'), 3: e('ภาษาอังกฤษ','English','พัณณ์ชิตา','1654'), 4: e('ศิลปะ','Art','กฤษ','1121'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','Unice M.','1654'), 7: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','1654'), 8: e('ชุมนุม','Club','','แล้วแต่ชุมนุม'), 9: NONE() },
+  5: { 1: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์/ครูรัตนา','แล้วแต่ภาษาที่เลือก'), 2: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์/ครูรัตนา','แล้วแต่ภาษาที่เลือก'), 3: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','เดือนเพ็ญ','1654'), 4: e('ภาษาไทย','Thai','อรพรรณ','1654'), 5: LUNCH(), 6: e('เคมี','Chemistry','ศิริกัญญา','324'), 7: e('เคมี','Chemistry','ศิริกัญญา','324'), 8: e('กฎหมาย','Law','นัทธชัย','1654'), 9: NONE() },
+};
+const s53 = {
+  1: { 1: e('คณิตศาสตร์','Math','นิภาพร','331'), 2: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 3: e('ฟิสิกส์','Physics','วนิสา','331'), 4: e('ฟิสิกส์','Physics','วนิสา','331'), 5: LUNCH(), 6: e('ศิลปะ','Art','กฤษ','1121'), 7: e('คอมพิวเตอร์','Computer','นิธิกร','1432'), 8: e('คอมพิวเตอร์','Computer','นิธิกร','1432'), 9: NONE() },
+  2: { 1: e('เคมี','Chemistry','ชลาธร','315'), 2: e('เคมี','Chemistry','ชลาธร','315'), 3: e('ภูมิศาสตร์','Geography','นิษฎาพร','331'), 4: e('ภาษาอังกฤษ','English','วัฒนา','331'), 5: LUNCH(), 6: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','331'), 7: e('คณิตศาสตร์','Math','นิภาพร','331'), 8: e('ภาษาอังกฤษ','English','Ruth Leah','331'), 9: NONE() },
+  3: { 1: e('คณิตศาสตร์','Math','สราวีวรรณ','331'), 2: e('คณิตศาสตร์','Math','สราวีวรรณ','331'), 3: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','331'), 4: e('ภูมิศาสตร์','Geography','นิษฎาพร','331'), 5: LUNCH(), 6: e('ชีวภาพ','Biology','วรุณยุภา','313'), 7: e('ชีวภาพ','Biology','วรุณยุภา','313'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','331'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/331'), 2: e('ฟิสิกส์','Physics','วนิสา','331'), 3: e('ฟิสิกส์','Physics','วนิสา','331'), 4: e('คณิตศาสตร์','Math','สราวีวรรณ','331'), 5: LUNCH(), 6: e('โครงงาน','Project','สุภัค','331'), 7: e('โครงงาน','Project','สุภัค','331'), 8: e('ภาษาอังกฤษ','English','Ruth Leah','331'), 9: NONE() },
+  5: { 1: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','331'), 2: e('ประวัติศาสตร์','History','นิตยา','331'), 3: e('ภาษาอังกฤษ','English','วัฒนา','331'), 4: e('คณิตศาสตร์','Math','สราวีวรรณ','331'), 5: LUNCH(), 6: e('เคมี','Chemistry','ชลาธร','331'), 7: e('ชีวภาพ','Biology','วรุณยุภา','331'), 8: e('คณิตศาสตร์','Math','สราวีวรรณ','331'), 9: NONE() },
+};
+const s54 = {
+  1: { 1: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 2: e('คณิตศาสตร์','Math','นิภาพร','332'), 3: e('ภูมิศาสตร์','Geography','นิษฎาพร','332'), 4: e('ศิลปะ','Art','กฤษ','1121'), 5: LUNCH(), 6: e('คณิตศาสตร์','Math','สราวีวรรณ','332'), 7: e('ภาษาอังกฤษ','English','Ruth Leah','332'), 8: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','332'), 9: NONE() },
+  2: { 1: e('คอมพิวเตอร์','Computer','นิธิกร','1432'), 2: e('คอมพิวเตอร์','Computer','นิธิกร','1432'), 3: e('ชีวภาพ','Biology','วรุณยุภา','332'), 4: e('ภูมิศาสตร์','Geography','นิษฎาพร','332'), 5: LUNCH(), 6: e('ฟิสิกส์','Physics','วนิสา','332'), 7: e('ฟิสิกส์','Physics','วนิสา','332'), 8: e('คณิตศาสตร์','Math','นิภาพร','332'), 9: NONE() },
+  3: { 1: e('ฟิสิกส์','Physics','วนิสา','332'), 2: e('ฟิสิกส์','Physics','วนิสา','332'), 3: e('คณิตศาสตร์','Math','สราวีวรรณ','332'), 4: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','332'), 5: LUNCH(), 6: e('เคมี','Chemistry','ชลาธร','332'), 7: e('ภาษาอังกฤษ','English','วัฒนา','332'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','332'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/332'), 2: e('ภาษาอังกฤษ','English','วัฒนา','332'), 3: e('ชีวภาพ','Biology','วรุณยุภา','332'), 4: e('ชีวภาพ','Biology','วรุณยุภา','332'), 5: LUNCH(), 6: e('โครงงาน','Project','สุภัค','332'), 7: e('โครงงาน','Project','สุภัค','332'), 8: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','332'), 9: NONE() },
+  5: { 1: e('เคมี','Chemistry','ชลาธร','315'), 2: e('เคมี','Chemistry','ชลาธร','315'), 3: e('ประวัติศาสตร์','History','นิตยา','332'), 4: e('คณิตศาสตร์','Math','วราพร','332'), 5: LUNCH(), 6: e('คณิตศาสตร์','Math','สราวีวรรณ','332'), 7: e('คณิตศาสตร์','Math','สราวีวรรณ','332'), 8: e('ภาษาอังกฤษ','English','Ruth Leah','332'), 9: NONE() },
+};
+const s55 = {
+  1: { 1: e('คณิตศาสตร์','Math','วราพร','433'), 2: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','433'), 3: e('ประวัติศาสตร์','History','นิตยา','433'), 4: e('ภาษาไทย','Thai','อรพรรณ','433'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','พัณณ์ชิตา','433'), 7: e('ชีวภาพ','Biology','วรุณยุภา','433'), 8: e('เคมี','Chemistry','สุภาภรณ์','433'), 9: NONE() },
+  2: { 1: e('ฟิสิกส์','Physics','เนตรนภา','326'), 2: e('ฟิสิกส์','Physics','เนตรนภา','326'), 3: e('การงานอาชีพ','Home Economics','จรัญ','433'), 4: e('คณิตศาสตร์','Math','นิภาพร','433'), 5: LUNCH(), 6: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','433'), 7: e('กฎหมาย','Law','นัทธชัย','433'), 8: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','433'), 9: NONE() },
+  3: { 1: e('กฎหมาย','Law','นัทธชัย','433'), 2: e('คณิตศาสตร์','Math','วราพร','433'), 3: e('ฟิสิกส์','Physics','เนตรนภา','433'), 4: e('ฟิสิกส์','Physics','เนตรนภา','433'), 5: LUNCH(), 6: e('คณิตศาสตร์','Math','นิภาพร','433'), 7: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 8: e('ภาษาอังกฤษ','English','Lenneth','433'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/433'), 2: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','433'), 3: e('เคมี','Chemistry','สุภาภรณ์','315'), 4: e('เคมี','Chemistry','สุภาภรณ์','315'), 5: LUNCH(), 6: e('ชีวภาพ','Biology','วรุณยุภา','313'), 7: e('ชีวภาพ','Biology','วรุณยุภา','313'), 8: e('ชุมนุม','Club','','แล้วแต่ชุมนุม'), 9: NONE() },
+  5: { 1: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','วรุณยุภา','433'), 2: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','วรุณยุภา','433'), 3: e('ภาษาอังกฤษ','English','พัณณ์ชิตา','433'), 4: e('ศิลปะ','Art','กฤษ','1121'), 5: LUNCH(), 6: e('คณิตศาสตร์','Math','นิภาพร','433'), 7: e('คณิตศาสตร์','Math','นิภาพร','433'), 8: e('ภาษาไทย','Thai','อรพรรณ','433'), 9: NONE() },
+};
+const s56 = {
+  1: { 1: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','441'), 2: e('คณิตศาสตร์','Math','สราวีวรรณ','441'), 3: e('เคมี','Chemistry','สุภาภรณ์','315'), 4: e('เคมี','Chemistry','สุภาภรณ์','315'), 5: LUNCH(), 6: e('คณิตศาสตร์','Math','วราพร','441'), 7: e('คณิตศาสตร์','Math','วราพร','441'), 8: e('ชีวภาพ','Biology','วรุณยุภา','441'), 9: NONE() },
+  2: { 1: e('ชีวภาพ','Biology','วรุณยุภา','441'), 2: e('ชีวภาพ','Biology','วรุณยุภา','441'), 3: e('ประวัติศาสตร์','History','นิตยา','441'), 4: e('การงานอาชีพ','Home Economics','จรัญ','441'), 5: LUNCH(), 6: e('คณิตศาสตร์','Math','วราพร','441'), 7: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','441'), 8: e('ภาษาอังกฤษ','English','Realyn','441'), 9: NONE() },
+  3: { 1: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','441'), 2: e('กฎหมาย','Law','นัทธชัย','441'), 3: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 4: e('ภาษาอังกฤษ','English','วัฒนา','441'), 5: LUNCH(), 6: e('ฟิสิกส์','Physics','เนตรนภา','326'), 7: e('ฟิสิกส์','Physics','เนตรนภา','326'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','441'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/441'), 2: e('ฟิสิกส์','Physics','เนตรนภา','441'), 3: e('ฟิสิกส์','Physics','เนตรนภา','441'), 4: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','พีรดา','441'), 5: LUNCH(), 6: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','441'), 7: e('คณิตศาสตร์','Math','วราพร','441'), 8: e('ชุมนุม','Club','','แล้วแต่ชุมนุม'), 9: NONE() },
+  5: { 1: e('คณิตศาสตร์','Math','สราวีวรรณ','441'), 2: e('เคมี','Chemistry','สุภาภรณ์','441'), 3: e('กฎหมาย','Law','นัทธชัย','441'), 4: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','441'), 5: LUNCH(), 6: e('ศิลปะ','Art','กฤษ','1121'), 7: e('ภาษาอังกฤษ','English','วัฒนา','441'), 8: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','พีรดา','441'), 9: NONE() },
+};
+const s57 = {
+  1: { 1: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','สุภัค','442'), 2: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','สุภัค','442'), 3: e('คณิตศาสตร์','Math','สราวีวรรณ','442'), 4: e('ภาษาอังกฤษ','English','พัชจิรา','442'), 5: LUNCH(), 6: e('การงานอาชีพ','Home Economics','จรัญ','442'), 7: e('ฟิสิกส์','Physics','เนตรนภา','442'), 8: e('ฟิสิกส์','Physics','เนตรนภา','442'), 9: NONE() },
+  2: { 1: e('ชีวภาพ','Biology','ภัทรชมน','313'), 2: e('ชีวภาพ','Biology','ภัทรชมน','313'), 3: e('คณิตศาสตร์','Math','สราวีวรรณ','442'), 4: e('คณิตศาสตร์','Math','สราวีวรรณ','442'), 5: LUNCH(), 6: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','442'), 7: e('ภูมิศาสตร์','Geography','นิษฎาพร','442'), 8: e('เคมี','Chemistry','สุภาภรณ์','442'), 9: NONE() },
+  3: { 1: e('ภาษาอังกฤษ','English','วัฒนา','442'), 2: e('ประวัติศาสตร์','History','นิตยา','442'), 3: e('คณิตศาสตร์','Math','วราพร','442'), 4: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 5: LUNCH(), 6: e('เคมี','Chemistry','สุภาภรณ์','315'), 7: e('เคมี','Chemistry','สุภาภรณ์','315'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','442'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/442'), 2: e('ชีวภาพ','Biology','ภัทรชมน','442'), 3: e('ภาษาไทย','Thai','อรพรรณ','442'), 4: e('คณิตศาสตร์','Math','วราพร','442'), 5: LUNCH(), 6: e('คณิตศาสตร์','Math','สราวีวรรณ','442'), 7: e('ภาษาอังกฤษ','English','Realyn','442'), 8: e('ชุมนุม','Club','','แล้วแต่ชุมนุม'), 9: NONE() },
+  5: { 1: e('ศิลปะ','Art','กฤษ','1121'), 2: e('ภาษาอังกฤษ','English','พัชจิรา','442'), 3: e('ฟิสิกส์','Physics','เนตรนภา','326'), 4: e('ฟิสิกส์','Physics','เนตรนภา','326'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','วัฒนา','442'), 7: e('ภาษาไทย','Thai','อรพรรณ','442'), 8: e('ภูมิศาสตร์','Geography','นิษฎาพร','442'), 9: NONE() },
+};
+const s58 = {
+  1: { 1: e('ฟิสิกส์','Physics','เลิศพันธุ์','326'), 2: e('ฟิสิกส์','Physics','เลิศพันธุ์','326'), 3: e('ภาษาอังกฤษ','English','พัชจิรา','443'), 4: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','มลิวัลย์','443'), 5: LUNCH(), 6: e('ชีวภาพ','Biology','ภัทรชมน','313'), 7: e('ชีวภาพ','Biology','ภัทรชมน','313'), 8: e('คณิตศาสตร์','Math','นิภาพร','443'), 9: NONE() },
+  2: { 1: e('ภาษาไทย','Thai','พิมลรัตน์','443'), 2: e('คณิตศาสตร์','Math','นิภาพร','443'), 3: e('คณิตศาสตร์','Math','นิภาพร','443'), 4: e('ศิลปะ','Art','กฤษ','1121'), 5: LUNCH(), 6: e('ภูมิศาสตร์','Geography','นิษฎาพร','443'), 7: e('เคมี','Chemistry','สุภาภรณ์','443'), 8: e('ภาษาอังกฤษ','English','วัฒนา','443'), 9: NONE() },
+  3: { 1: e('เคมี','Chemistry','สุภาภรณ์','315'), 2: e('เคมี','Chemistry','สุภาภรณ์','315'), 3: e('ประวัติศาสตร์','History','นิตยา','443'), 4: e('คณิตศาสตร์','Math','สุพิน','443'), 5: LUNCH(), 6: e('การงานอาชีพ','Home Economics','จรัญ','443'), 7: e('ภาษาอังกฤษ','English','พัชจิรา','443'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','443'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/443'), 2: e('คณิตศาสตร์','Math','นิภาพร','443'), 3: e('ฟิสิกส์','Physics','เลิศพันธุ์','443'), 4: e('ฟิสิกส์','Physics','เลิศพันธุ์','443'), 5: LUNCH(), 6: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','มลิวัลย์','443'), 7: e('ภาษาอังกฤษ','English','Showket','443'), 8: e('ชุมนุม','Club','','แล้วแต่ชุมนุม'), 9: NONE() },
+  5: { 1: e('ภาษาไทย','Thai','พิมลรัตน์','443'), 2: e('ภาษาอังกฤษ','English','วัฒนา','443'), 3: e('คณิตศาสตร์','Math','สุพิน','443'), 4: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 5: LUNCH(), 6: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','443'), 7: e('ภูมิศาสตร์','Geography','นิษฎาพร','443'), 8: e('ชีวภาพ','Biology','ภัทรชมน','443'), 9: NONE() },
+};
+const s59 = {
+  1: { 1: e('ประวัติศาสตร์','History','นิตยา','444'), 2: e('คณิตศาสตร์','Math','วราพร','444'), 3: e('คณิตศาสตร์','Math','วราพร','444'), 4: e('ภาษาอังกฤษ','English','วัฒนา','444'), 5: LUNCH(), 6: e('ฟิสิกส์','Physics','เลิศพันธุ์','444'), 7: e('ฟิสิกส์','Physics','เลิศพันธุ์','444'), 8: e('ภาษาอังกฤษ','English','พัชจิรา','444'), 9: NONE() },
+  2: { 1: e('เคมี','Chemistry','สุภาภรณ์','315'), 2: e('เคมี','Chemistry','สุภาภรณ์','315'), 3: e('ศิลปะ','Art','กฤษ','1121'), 4: e('คณิตศาสตร์','Math','วราพร','444'), 5: LUNCH(), 6: e('กฎหมาย','Law','นัทธชัย','444'), 7: e('ภาษาอังกฤษ','English','วัฒนา','444'), 8: e('ชีวภาพ','Biology','ภัทรชมน','444'), 9: NONE() },
+  3: { 1: e('ฟิสิกส์','Physics','เลิศพันธุ์','326'), 2: e('ฟิสิกส์','Physics','เลิศพันธุ์','326'), 3: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','444'), 4: e('ภาษาอังกฤษ','English','Realyn','444'), 5: LUNCH(), 6: e('กฎหมาย','Law','นัทธชัย','444'), 7: e('ภาษาไทย','Thai','อรพรรณ','444'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','444'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/444'), 2: e('คณิตศาสตร์','Math','สุพิน','444'), 3: e('การงานอาชีพ','Home Economics','จรัญ','444'), 4: e('ภาษาไทย','Thai','อรพรรณ','444'), 5: LUNCH(), 6: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','ภัทรชมน','444'), 7: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','ภัทรชมน','444'), 8: e('ชุมนุม','Club','','แล้วแต่ชุมนุม'), 9: NONE() },
+  5: { 1: e('เคมี','Chemistry','สุภาภรณ์','444'), 2: e('คณิตศาสตร์','Math','สุพิน','444'), 3: e('ชีวภาพ','Biology','ภัทรชมน','313'), 4: e('ชีวภาพ','Biology','ภัทรชมน','313'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','พัชจิรา','444'), 7: e('ภาษาอังกฤษ','English','พัชจิรา','444'), 8: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 9: NONE() },
+};
+const s510 = {
+  1: { 1: e('ภาษาอังกฤษ','English','ชเนตตรี','824'), 2: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','824'), 3: e('บัญชี','Accounting','ลลิตา','824'), 4: e('บัญชี','Accounting','ลลิตา','824'), 5: LUNCH(), 6: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','อาทิตยา','824'), 7: e('ประวัติศาสตร์','History','นิตยา','824'), 8: e('ภาษาไทย','Thai','นฤมล','824'), 9: NONE() },
+  2: { 1: e('คณิตศาสตร์','Math','วราพร','824'), 2: e('คณิตศาสตร์','Math','วราพร','824'), 3: e('เคมี','Chemistry','ศิริกัญญา','324'), 4: e('เคมี','Chemistry','ศิริกัญญา','324'), 5: LUNCH(), 6: e('ภาษาไทย','Thai','นฤมล','824'), 7: e('ภาษาอังกฤษ','English','ธีรนุช','824'), 8: e('คณิตศาสตร์','Math','สุพิน','824'), 9: NONE() },
+  3: { 1: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','824'), 2: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','824'), 3: e('ภาษาอังกฤษ','English','ธีรนุช','824'), 4: e('คณิตศาสตร์','Math','วราพร','824'), 5: LUNCH(), 6: e('ภูมิศาสตร์','Geography','นิษฎาพร','824'), 7: e('ศิลปะ','Art','กฤษ','1121'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','824'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/824'), 2: e('คณิตศาสตร์','Math','วราพร','824'), 3: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 4: e('การงานอาชีพ','Home Economics','จรัญ','824'), 5: LUNCH(), 6: e('เคมี','Chemistry','ศิริกัญญา','824'), 7: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','824'), 8: e('ชุมนุม','Club','','แล้วแต่ชุมนุม'), 9: NONE() },
+  5: { 1: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','824'), 2: e('ภูมิศาสตร์','Geography','นิษฎาพร','824'), 3: e('ภาษาอังกฤษ','English','ชเนตตรี','824'), 4: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','445'), 5: LUNCH(), 6: e('คณิตศาสตร์','Math','สุพิน','824'), 7: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','อาทิตยา','824'), 8: e('ภาษาอังกฤษ','English','Realyn','824'), 9: NONE() },
+};
+const s511 = {
+  1: { 1: e('ภูมิศาสตร์','Geography','นิษฎาพร','825'), 2: e('ภาษาไทย','Thai','พิมลรัตน์','825'), 3: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์/ครูรัตนา','แล้วแต่ภาษาที่เลือก'), 4: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์/ครูรัตนา','แล้วแต่ภาษาที่เลือก'), 5: LUNCH(), 6: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','825'), 7: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','825'), 8: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','ชเนตตรี','825'), 9: NONE() },
+  2: { 1: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','825'), 2: e('ภาษาอังกฤษ','English','Realyn','825'), 3: e('คณิตศาสตร์','Math','สุพิน','825'), 4: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','ชเนตตรี','825'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','ธีรนุช','825'), 7: e('เคมี','Chemistry','ศิริกัญญา','825'), 8: e('ศิลปะ','Art','กฤษ','1121'), 9: NONE() },
+  3: { 1: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์/ครูรัตนา','แล้วแต่ภาษาที่เลือก'), 2: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์/ครูรัตนา','แล้วแต่ภาษาที่เลือก'), 3: e('ภูมิศาสตร์','Geography','นิษฎาพร','825'), 4: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','825'), 5: LUNCH(), 6: e('ไทยวรรณกรรม','Thai Literature','กัลยา','825'), 7: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','825'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','825'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/825'), 2: e('เคมี','Chemistry','ศิริกัญญา','324'), 3: e('เคมี','Chemistry','ศิริกัญญา','324'), 4: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 5: LUNCH(), 6: e('คณิตศาสตร์','Math','สุพิน','825'), 7: e('ภาษาอังกฤษ','English','ชเนตตรี','825'), 8: e('ชุมนุม','Club','','แล้วแต่ชุมนุม'), 9: NONE() },
+  5: { 1: e('การงานอาชีพ','Home Economics','จรัญ','825'), 2: e('ภาษาอังกฤษ','English','ธีรนุช','825'), 3: e('ภาษาไทย','Thai','พิมลรัตน์','825'), 4: e('ภาษาอังกฤษ','English','ชเนตตรี','825'), 5: LUNCH(), 6: e('ประวัติศาสตร์','History','นิตยา','825'), 7: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','T.Cai/T.Sawada/T.Solene','แล้วแต่ภาษาที่เลือก'), 8: e('วิชาเลือก(จีน/ญี่ปุ่น/ฝรั่งเศษ)','Foreign Language Elective','T.Cai/T.Sawada/T.Solene','แล้วแต่ภาษาที่เลือก'), 9: NONE() },
+};
+const s512 = {
+  1: { 1: e('กฎหมาย','Law','นัทธชัย','826'), 2: e('ภาษาอังกฤษ','English','ธีรนุช','826'), 3: e('เคมี','Chemistry','ศิริกัญญา','826'), 4: e('เคมี','Chemistry','ศิริกัญญา','826'), 5: LUNCH(), 6: e('ประวัติศาสตร์','History','นิตยา','826'), 7: e('ภาษาอังกฤษ','English','ชเนตตรี','826'), 8: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 9: NONE() },
+  2: { 1: e('วิชาเลือก(จีน/ญี่ปุ่น)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์','แล้วแต่ภาษาที่เลือก'), 2: e('วิชาเลือก(จีน/ญี่ปุ่น)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์','แล้วแต่ภาษาที่เลือก'), 3: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','826'), 4: e('กฎหมาย','Law','นัทธชัย','826'), 5: LUNCH(), 6: e('ภาษาไทย','Thai','บุบผา','826'), 7: e('คณิตศาสตร์','Math','สุพิน','826'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','826'), 9: NONE() },
+  3: { 1: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','826'), 2: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','826'), 3: e('วิชาเลือก(จีน/ญี่ปุ่น)','Foreign Language Elective','T.Cai/T.Sawada','แล้วแต่ภาษาที่เลือก'), 4: e('วิชาเลือก(จีน/ญี่ปุ่น)','Foreign Language Elective','T.Cai/T.Sawada','แล้วแต่ภาษาที่เลือก'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','ชเนตตรี','826'), 7: e('ภาษาไทย','Thai','บุบผา','826'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','826'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/826'), 2: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','ฐิติมา','826'), 3: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','ฐิติมา','826'), 4: e('ภาษาไทย','Thai','กัลยา','826'), 5: LUNCH(), 6: e('ศิลปะ','Art','กฤษ','1121'), 7: e('เคมี','Chemistry','ศิริกัญญา','826'), 8: e('ชุมนุม','Club','','แล้วแต่ชุมนุม'), 9: NONE() },
+  5: { 1: e('ภาษาอังกฤษ','English','ธีรนุช','826'), 2: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','826'), 3: e('วิชาเลือก(จีน/ญี่ปุ่น)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์','แล้วแต่ภาษาที่เลือก'), 4: e('วิชาเลือก(จีน/ญี่ปุ่น)','Foreign Language Elective','ครูอภิชนาฎ/ครูสุรีวัลย์','แล้วแต่ภาษาที่เลือก'), 5: LUNCH(), 6: e('การงานอาชีพ','Home Economics','จรัญ','826'), 7: e('คณิตศาสตร์','Math','สุพิน','826'), 8: e('ภาษาอังกฤษ','English','Lenneth','826'), 9: NONE() },
+};
+const s513 = {
+  1: { 1: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','815'), 2: e('คณิตศาสตร์','Math','สุพิน','815'), 3: e('ภาษาอังกฤษ','English','ธีรนุช','815'), 4: e('ภาษาอังกฤษ','English','Janice','815'), 5: LUNCH(), 6: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','ชุติรัตน์','815'), 7: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','815'), 8: e('กฎหมาย','Law','พรพิมล','815'), 9: NONE() },
+  2: { 1: e('ภาษาอังกฤษ','English','ชเนตตรี','815'), 2: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','815'), 3: e('ภาษาไทย','Thai','อรพรรณ','815'), 4: e('ภาษาอังกฤษ','English','Janice','815'), 5: LUNCH(), 6: e('การงานอาชีพ','Home Economics','จรัญ','815'), 7: e('ศิลปะ','Art','กฤษ','1121'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','815'), 9: NONE() },
+  3: { 1: e('ภาษาอังกฤษ','English','Rangie','815'), 2: e('ภาษาไทย','Thai','อรพรรณ','815'), 3: e('ภาษาอังกฤษ','English','Realyn','815'), 4: e('เคมี','Chemistry','ศิริกัญญา','324'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','ธีรนุช','815'), 7: e('ภูมิศาสตร์','Geography','นิษฎาพร','815'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','815'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/815'), 2: e('กฎหมาย','Law','พรพิมล','815'), 3: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','ชุติรัตน์','815'), 4: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','815'), 5: LUNCH(), 6: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 7: e('คณิตศาสตร์','Math','สุพิน','815'), 8: e('ชุมนุม','Club','','แล้วแต่ชุมนุม'), 9: NONE() },
+  5: { 1: e('ภูมิศาสตร์','Geography','นิษฎาพร','815'), 2: e('เคมี','Chemistry','ศิริกัญญา','324'), 3: e('เคมี','Chemistry','ศิริกัญญา','324'), 4: e('ภาษาอังกฤษ','English','Rangie','815'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','ชเนตตรี','815'), 7: e('ประวัติศาสตร์','History','นิตยา','815'), 8: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','815'), 9: NONE() },
+};
+const s514 = {
+  1: { 1: e('คณิตศาสตร์','Math','สุพิน','816'), 2: e('ภาษาอังกฤษ','English','ชเนตตรี','816'), 3: e('กฎหมาย','Law','นัทธชัย','816'), 4: e('สุขศึกษาและพละศึกษา','PE','กีรติกาญจน์','สนาม'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','วัฒนา','816'), 7: e('วิชาเลือก(ดนตรี/ศิลปะ/คหกรรม)','Elective','ครูอนุพงค์/ครูกฤษ/ครูวุฒิชัย','แล้วแต่วิชาที่เลือก'), 8: e('วิชาเลือก(ดนตรี/ศิลปะ/คหกรรม)','Elective','ครูอนุพงค์/ครูกฤษ/ครูวุฒิชัย','แล้วแต่วิชาที่เลือก'), 9: NONE() },
+  2: { 1: e('ภาษาไทย','Thai','อรทัย','816'), 2: e('ภาษาอังกฤษ','English','วัฒนา','816'), 3: e('แนะแนว','Guidance','ธิพัฒน์พิสิษฐ์','816'), 4: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','816'), 5: LUNCH(), 6: e('ภาษาอังกฤษ','English','ชเนตตรี','816'), 7: e('ประวัติศาสตร์','History','นิตยา','816'), 8: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','พิชญ์สินี','816'), 9: NONE() },
+  3: { 1: e('คณิตศาสตร์','Math','สุพิน','816'), 2: e('ภาษาอังกฤษ','English','Realyn','816'), 3: e('วิชาเลือก(ดนตรี/ศิลปะ/คหกรรม)','Elective','ครูอนุพงค์/ครูกฤษ/ครูตะวันฉัตร/วุฒิชัย','แล้วแต่วิชาที่เลือก'), 4: e('วิชาเลือก(ดนตรี/ศิลปะ/คหกรรม)','Elective','ครูอนุพงค์/ครูกฤษ/ครูตะวันฉัตร/วุฒิชัย','แล้วแต่วิชาที่เลือก'), 5: LUNCH(), 6: e('ภาษาไทย','Thai','อรทัย','816'), 7: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','816'), 8: e('ศึกษาค้นคว้าด้วยตัวเอง','Self Study','-','816'), 9: NONE() },
+  4: { 1: e('ปกครอง','Homeroom','พบหัวหน้าระดับ/ครูที่ปรึกษา','หอประชุมราชานุเคระห์/816'), 2: e('กฎหมาย','Law','นัทธชัย','816'), 3: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','816'), 4: e('ศึกษาค้นคว้าอิสระ','Independent Study (IS)','พิชญ์สินี','816'), 5: LUNCH(), 6: e('เคมี','Chemistry','สุภาภรณ์','816'), 7: e('ศิลปะ','Art','กฤษ','1121'), 8: e('ชุมนุม','Club','','แล้วแต่ชุมนุม'), 9: NONE() },
+  5: { 1: e('ภาษาอังกฤษ','English','เดือนเพ็ญ','816'), 2: e('การงานอาชีพ','Career Guidance','จรัญ','816'), 3: e('วิชาเลือก(ดนตรี/ศิลปะ/คหกรรม)','Elective','ครูตะวันฉัตร/ครูพิชญ์สินี/ครูกฤษณะ','แล้วแต่วิชาที่เลือก'), 4: e('วิชาเลือก(ดนตรี/ศิลปะ/คหกรรม)','Elective','ครูตะวันฉัตร/ครูพิชญ์สินี/ครูกฤษณะ','แล้วแต่วิชาที่เลือก'), 5: LUNCH(), 6: e('ภาษาไทยวรรณกรรม','Thai Literature','กัลยา','816'), 7: e('เคมี','Chemistry','สุภาภรณ์','816'), 8: e('เคมี','Chemistry','สุภาภรณ์','816'), 9: NONE() },
+};
+
+const SCHEDULES = {1:s51,2:s52,3:s53,4:s54,5:s55,6:s56,7:s57,8:s58,9:s59,10:s510,11:s511,12:s512,13:s513,14:s514};
+const CLASS_ROOMS = {1:'1653',2:'1654',3:'331',4:'332',5:'433',6:'441',7:'442',8:'443',9:'444',10:'824',11:'825',12:'826',13:'815',14:'816'};
+
+// ══════════════════════════════════════════════════
+//  TIME UTILITIES — FIXED: use Intl API for correct
+//  Asia/Bangkok time regardless of server timezone
+// ══════════════════════════════════════════════════
+function getThaiTime() {
+  // Use Intl to get the actual current time in Asia/Bangkok (UTC+7)
+  // This is correct on ALL servers regardless of their local timezone
+  const now = new Date();
+  const bangkokStr = now.toLocaleString('en-CA', {
+    timeZone: 'Asia/Bangkok',
+    hour12: false,
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  });
+  // en-CA gives: YYYY-MM-DD, HH:MM:SS
+  return new Date(bangkokStr.replace(',', ''));
+}
+
+function getCurrentPeriod() {
+  const th = getThaiTime();
+  const h = th.getHours(), m = th.getMinutes();
+  const mins = h * 60 + m;
+  const slots = [
+    [8*60+20, 9*60+20, 1],
+    [9*60+20, 10*60+20, 2],
+    [10*60+20, 11*60+20, 3],
+    [11*60+20, 12*60+10, 4],
+    [12*60+10, 13*60, 5],
+    [13*60, 14*60, 6],
+    [14*60, 15*60, 7],
+    [15*60, 16*60, 8],
+    [16*60, 17*60, 9],
+  ];
+  for (const [start, end, p] of slots) {
+    if (mins >= start && mins < end) return p;
+  }
+  return null;
+}
+
+function getPeriodTime(p) {
+  return PERIODS[p - 1] ? `${PERIODS[p-1].start} – ${PERIODS[p-1].end} น.` : '';
+}
+
+function formatThaiTime(d) {
+  const days   = ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'];
+  const daysEn = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const day = lang === 'th' ? days[d.getDay()] : daysEn[d.getDay()];
+  const hh  = String(d.getHours()).padStart(2,'0');
+  const mm  = String(d.getMinutes()).padStart(2,'0');
+  const ss  = String(d.getSeconds()).padStart(2,'0');
+  return `${day} ${hh}:${mm}:${ss}`;
+}
+
+function updateClock() {
+  const d  = getThaiTime();
+  const el = document.getElementById('live-time');
+  if (el) el.textContent = `⏰ ${t('now')}: ${formatThaiTime(d)}`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ══════════════════════════════════════════════════
+//  QUERY PARSER
+// ══════════════════════════════════════════════════
+function extractClassNumber(query) {
+  const patterns = [
+    /ม\.?\s*5\s*[./\-]\s*(\d{1,2})/i,
+    /5\s*[./\-]\s*(\d{1,2})/,
+    /ห้อง\s*5(\d{1,2})/,
+    /m\.?5\s*[./\-]\s*(\d{1,2})/i,
+    /class\s*5[./\-]?(\d{1,2})/i,
+    /grade\s*11[./\-\s]*(\d{1,2})/i,
+  ];
+  for (const p of patterns) {
+    const m = query.match(p);
+    if (m) { const n = parseInt(m[1]); if (n >= 1 && n <= 14) return n; }
+  }
+  return null;
+}
+
+function extractDay(query) {
+  const q = query.toLowerCase();
+  const dayMap = [
+    { keys: ['จันทร์','monday','mon','วันจันทร์'], val: 1 },
+    { keys: ['อังคาร','tuesday','tue','วันอังคาร'], val: 2 },
+    { keys: ['พุธ','wednesday','wed','วันพุธ'], val: 3 },
+    { keys: ['พฤหัส','thursday','thu','วันพฤหัส'], val: 4 },
+    { keys: ['ศุกร์','friday','fri','วันศุกร์'], val: 5 },
+  ];
+  for (const d of dayMap) { if (d.keys.some(k => q.includes(k))) return d.val; }
+  return null;
+}
+
+function extractPeriod(query) {
+  const q = query.toLowerCase();
+  const wordMap = [
+    { keys: ['แรก','ที่หนึ่ง','หนึ่ง','first','1st','one'], val: 1 },
+    { keys: ['ที่สอง','สอง','second','2nd','two'], val: 2 },
+    { keys: ['ที่สาม','สาม','third','3rd','three'], val: 3 },
+    { keys: ['ที่สี่','สี่','fourth','4th','four'], val: 4 },
+    { keys: ['ที่ห้า','ห้า','fifth','5th','five'], val: 5 },
+    { keys: ['ที่หก','หก','sixth','6th','six'], val: 6 },
+    { keys: ['ที่เจ็ด','เจ็ด','seventh','7th','seven'], val: 7 },
+    { keys: ['ที่แปด','แปด','eighth','8th','eight'], val: 8 },
+    { keys: ['ที่เก้า','เก้า','ninth','9th','nine'], val: 9 },
+  ];
+  const numMatch = q.match(/(?:คาบ(?:ที่)?\s*|period\s*)(\d)/);
+  if (numMatch) return parseInt(numMatch[1]);
+  if (q.includes('คาบ') || q.includes('period')) {
+    for (const w of wordMap) { if (w.keys.some(k => q.includes(k))) return w.val; }
+  }
+  return null;
+}
+
+function isAskingAllDay(q) {
+  const kw = ['ทั้งวัน','ตลอดวัน','all day','full schedule','ตารางวันนี้','schedule today','มีอะไรบ้าง','ทุกคาบ','all period'];
+  return kw.some(k => q.toLowerCase().includes(k));
+}
+
+// ══════════════════════════════════════════════════
+//  RESPONSE BUILDER
+// ══════════════════════════════════════════════════
+function buildScheduleCard(classNum, dayNum, periodNum, contextLabel) {
+  const roomNo = CLASS_ROOMS[classNum];
+  const daySchedule = SCHEDULES[classNum][dayNum];
+  if (!daySchedule) return { text: `ไม่พบข้อมูลสำหรับวันนี้` };
+  const cl = daySchedule[periodNum];
+  const dayLabelTH = ['','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์'][dayNum] || '';
+  const dayLabelEN = ['','Monday','Tuesday','Wednesday','Thursday','Friday'][dayNum] || '';
+  const dayLabel = lang === 'th' ? dayLabelTH : dayLabelEN;
+  if (!cl) return { text: lang==='th' ? `ม.5/${classNum} ไม่มีคาบเรียนในวัน${dayLabel} คาบที่ ${periodNum}` : `M.5/${classNum} has no class on ${dayLabel} Period ${periodNum}.` };
+  if (periodNum === 5) return { text: lang==='th' ? `⏰ วัน${dayLabel} คาบที่ 5 เป็นเวลาพักกลางวัน (12:10 – 13:00 น.)` : `⏰ ${dayLabel} Period 5 is lunch break (12:10 – 13:00).` };
+  const subj = lang==='th' ? cl.subjectTH : cl.subjectEN;
+  const intro = lang==='th' ? `ม.5/${classNum} วัน${dayLabel} ${contextLabel}:` : `M.5/${classNum} on ${dayLabel} ${contextLabel}:`;
+  return { html: `<div>${intro}</div><div class="result-card"><span class="period-badge">${t('period')} ${periodNum} · ${getPeriodTime(periodNum)}</span><div class="subject">${subj}</div>${cl.teacher?`<div class="detail">${t('teacher')}: <span>${cl.teacher}</span></div>`:''}<div class="detail">${t('room')}: <span>${cl.room||roomNo}</span></div><div class="detail">${t('time')}: <span>${getPeriodTime(periodNum)}</span></div></div>` };
+}
+
+function buildAllDayCard(classNum, dayNum) {
+  const daySchedule = SCHEDULES[classNum][dayNum];
+  const dayLabelTH = ['','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์'][dayNum]||'';
+  const dayLabelEN = ['','Monday','Tuesday','Wednesday','Thursday','Friday'][dayNum]||'';
+  const dayLabel = lang==='th' ? dayLabelTH : dayLabelEN;
+  const title = lang==='th' ? `ตารางเรียนวัน${dayLabel} ม.5/${classNum}` : `Schedule for ${dayLabel} – M.5/${classNum}`;
+  let html = `<div style="margin-top:4px"><b>${title}</b></div>`;
+  let hasAny = false;
+  for (let p = 1; p <= 9; p++) {
+    const cl = daySchedule[p];
+    if (!cl) continue;
+    hasAny = true;
+    const subj = lang==='th' ? cl.subjectTH : cl.subjectEN;
+    html += `<div class="result-card" style="margin-top:8px"><span class="period-badge">${t('period')} ${p} · ${getPeriodTime(p)}</span><div class="subject">${subj}</div>${cl.teacher?`<div class="detail">${t('teacher')}: <span>${cl.teacher}</span></div>`:''}${cl.room?`<div class="detail">${t('room')}: <span>${cl.room}</span></div>`:''}</div>`;
+  }
+  if (!hasAny) html += `<div style="margin-top:8px;opacity:0.6">${lang==='th'?'ไม่มีข้อมูลคาบเรียน':'No class data found.'}</div>`;
+  return { html };
+}
+
+function buildResponse(query) {
+  const classNum = extractClassNumber(query);
+  const thai = getThaiTime();
+  const todayDow = thai.getDay();
+  const currentPeriod = getCurrentPeriod();
+  if (!classNum && (query.includes('คาบ') || query.toLowerCase().includes('period')) && !extractDay(query)) {
+    if (!currentPeriod) return { text: t('noClass') };
+    return { text: lang==='th' ? `⏰ ขณะนี้เป็น **คาบที่ ${currentPeriod}** (${getPeriodTime(currentPeriod)})` : `⏰ It is currently **Period ${currentPeriod}** (${getPeriodTime(currentPeriod)})` };
+  }
+  if (!classNum) return { text: t('notFound') };
+  const askedDay    = extractDay(query);
+  const askedPeriod = extractPeriod(query);
+  const targetDay   = askedDay !== null ? askedDay : todayDow;
+  if (askedDay === null && (todayDow === 0 || todayDow === 6)) {
+    return { text: lang==='th' ? `📅 วันนี้เป็นวันหยุดสุดสัปดาห์ ไม่มีการเรียนการสอนสำหรับ ม.5/${classNum}` : `📅 Today is a weekend. No classes for M.5/${classNum}.` };
+  }
+  if (isAskingAllDay(query)) return buildAllDayCard(classNum, targetDay);
+  if (askedDay !== null && askedPeriod !== null) {
+    const contextLabel = lang==='th' ? `คาบที่ ${askedPeriod}` : `Period ${askedPeriod}`;
+    return buildScheduleCard(classNum, askedDay, askedPeriod, contextLabel);
+  }
+  if (askedDay !== null && askedPeriod === null) return buildAllDayCard(classNum, askedDay);
+  if (askedDay === null && askedPeriod !== null) {
+    const contextLabel = lang==='th' ? `คาบที่ ${askedPeriod}` : `Period ${askedPeriod}`;
+    return buildScheduleCard(classNum, targetDay, askedPeriod, contextLabel);
+  }
+  if (!currentPeriod) return { text: lang==='th' ? `🌙 ขณะนี้อยู่นอกเวลาเรียน ไม่มีคาบเรียนสำหรับ ม.5/${classNum}` : `🌙 School is not currently in session. No active class for M.5/${classNum}.` };
+  const contextNow = lang==='th' ? 'กำลังเรียน' : 'is currently in';
+  return buildScheduleCard(classNum, todayDow, currentPeriod, contextNow);
+}
+
+// ══════════════════════════════════════════════════
+//  CHAT UI
+// ══════════════════════════════════════════════════
+const chatBox = document.getElementById('chat-box');
+function addMsg(role, content, isHtml=false) {
+  const wrap = document.createElement('div');
+  wrap.className = `msg ${role}`;
+  const av = document.createElement('div');
+  av.className = `avatar ${role==='ai'?'ai-avatar':'user-avatar'}`;
+  av.textContent = role==='ai'?'🤖':'👤';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  if (isHtml) { bubble.innerHTML = content; }
+  else { bubble.innerHTML = content.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>'); }
+  wrap.appendChild(av); wrap.appendChild(bubble);
+  chatBox.appendChild(wrap);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  return wrap;
+}
+function addTyping() {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ai'; wrap.id = 'typing-indicator';
+  wrap.innerHTML = `<div class="avatar ai-avatar">🤖</div><div class="bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+  chatBox.appendChild(wrap); chatBox.scrollTop = chatBox.scrollHeight;
+}
+function removeTyping() { const el = document.getElementById('typing-indicator'); if (el) el.remove(); }
+function showWelcome() {
+  const suggs = t('suggests');
+  const suggHTML = `<div class="suggestions">${suggs.map(s=>`<button class="suggest-btn" onclick="sendQuery('${s}')">${s}</button>`).join('')}</div>`;
+  const welcomeText = t('welcome').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  addMsg('ai',`<div>${welcomeText}</div>${suggHTML}`,true);
+}
+function handleSend() {
+  const inp = document.getElementById('user-input');
+  const query = inp.value.trim(); if (!query) return;
+  inp.value = ''; sendQuery(query);
+}
+function sendQuery(query) {
+  addMsg('user', query); addTyping();
+  setTimeout(() => {
+    removeTyping();
+    const res = buildResponse(query);
+    if (res.html) addMsg('ai', res.html, true); else addMsg('ai', res.text);
+  }, 600);
+}
+document.getElementById('user-input').addEventListener('keydown', e => { if (e.key==='Enter'&&!e.shiftKey) { e.preventDefault(); handleSend(); } });
+function setLang(l) {
+  lang = l;
+  document.getElementById('btn-th').className = l==='th'?'active':'';
+  document.getElementById('btn-en').className = l==='en'?'active':'';
+  document.getElementById('hdr-title').textContent = t('hdrTitle');
+  document.getElementById('hdr-sub').textContent   = t('hdrSub');
+  document.getElementById('user-input').placeholder = t('placeholder');
+  document.getElementById('hint-text').textContent  = t('hint');
+  document.documentElement.lang = l;
+  chatBox.innerHTML = ''; showWelcome();
+}
+showWelcome();
+</script>
+</body>
+</html>
